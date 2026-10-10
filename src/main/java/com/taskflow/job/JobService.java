@@ -3,8 +3,6 @@ package com.taskflow.job;
 import com.taskflow.common.*;
 import com.taskflow.handler.HandlerRegistry;
 import com.taskflow.scheduling.CronSchedule;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
@@ -45,11 +43,7 @@ public class JobService {
     public JobResponse get(UUID id) { return JobResponse.from(require(id)); }
     @Transactional(readOnly = true)
     public PageResponse<JobResponse> list(int page, int size) {
-        if (page < 0 || size < 1 || size > 100) {
-            throw new IllegalArgumentException("page must be >= 0 and size must be between 1 and 100");
-        }
-        var request = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt").and(Sort.by("id")));
-        return PageResponse.from(jobs.findAll(request).map(JobResponse::from));
+        return PageResponse.from(jobs.findAll(PageResponse.request(page, size)).map(JobResponse::from));
     }
     private Job require(UUID id) {
         return jobs.findById(id).orElseThrow(() -> new NotFoundException("Job not found: " + id));
