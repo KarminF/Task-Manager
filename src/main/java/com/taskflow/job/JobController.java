@@ -1,6 +1,7 @@
 package com.taskflow.job;
 
 import com.taskflow.common.PageResponse;
+import com.taskflow.execution.*;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -11,7 +12,10 @@ import java.util.UUID;
 @RequestMapping("/api/v1/jobs")
 public class JobController {
     private final JobService jobs;
-    public JobController(JobService jobs) { this.jobs = jobs; }
+    private final ExecutionService executions;
+    public JobController(JobService jobs, ExecutionService executions) {
+        this.jobs = jobs; this.executions = executions;
+    }
     @PostMapping
     public ResponseEntity<JobResponse> create(@Valid @RequestBody JobRequest request) {
         var response = jobs.create(request);
@@ -28,4 +32,14 @@ public class JobController {
     }
     @PostMapping("/{id}/enable") public JobResponse enable(@PathVariable UUID id) { return jobs.enable(id, true); }
     @PostMapping("/{id}/disable") public JobResponse disable(@PathVariable UUID id) { return jobs.enable(id, false); }
+    @PostMapping("/{id}/trigger")
+    public ResponseEntity<ExecutionResponse> trigger(@PathVariable UUID id) {
+        var response = executions.trigger(id);
+        return ResponseEntity.accepted().location(URI.create("/api/v1/executions/" + response.id())).body(response);
+    }
+    @GetMapping("/{id}/executions")
+    public PageResponse<ExecutionResponse> history(@PathVariable UUID id,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        return executions.history(id, page, size);
+    }
 }
