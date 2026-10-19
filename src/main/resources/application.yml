@@ -16,6 +16,10 @@ server:
   error:
     include-message: never
 taskflow:
+  scheduler:
+    enabled: ${SCHEDULER_ENABLED:true}
+    poll-interval-ms: ${SCHEDULER_POLL_INTERVAL_MS:1000}
+    batch-size: ${SCHEDULER_BATCH_SIZE:100}
   executor:
     core-size: ${EXECUTOR_CORE_SIZE:4}
     max-size: ${EXECUTOR_MAX_SIZE:8}
