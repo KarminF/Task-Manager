@@ -44,7 +44,7 @@ public class JobExecution {
         finishedAt = now;
         durationMs = Math.max(0, Duration.between(startedAt, now).toMillis());
         this.result = result;
-        errorMessage = error;
+        errorMessage = error == null ? null : error.substring(0, Math.min(error.length(), 2000));
         status = error == null ? ExecutionStatus.SUCCESS : ExecutionStatus.FAILED;
     }
     public UUID getId() { return id; }
