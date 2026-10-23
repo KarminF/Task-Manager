@@ -24,3 +24,8 @@ taskflow:
     core-size: ${EXECUTOR_CORE_SIZE:4}
     max-size: ${EXECUTOR_MAX_SIZE:8}
     queue-capacity: ${EXECUTOR_QUEUE_CAPACITY:100}
+  health:
+    connect-timeout-ms: ${HEALTH_CONNECT_TIMEOUT_MS:2000}
+    request-timeout-ms: ${HEALTH_REQUEST_TIMEOUT_MS:5000}
+    targets:
+      self: ${HEALTH_SELF_URL:http://localhost:8080/health}

@@ -7,7 +7,7 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @Configuration
-@EnableConfigurationProperties(ExecutorProperties.class)
+@EnableConfigurationProperties({ExecutorProperties.class, HealthProperties.class})
 public class AppConfiguration {
     @Bean public Clock clock() { return Clock.systemUTC(); }
     @Bean(destroyMethod = "shutdown")
