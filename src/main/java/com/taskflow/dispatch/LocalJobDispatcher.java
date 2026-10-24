@@ -1,6 +1,7 @@
 package com.taskflow.dispatch;
 
 import com.taskflow.execution.JobRunner;
+import jakarta.annotation.PreDestroy;
 import org.slf4j.*;
 import org.springframework.stereotype.Component;
 import java.util.Set;
@@ -15,6 +16,19 @@ public class LocalJobDispatcher implements JobDispatcher {
     private final Set<UUID> submitted = ConcurrentHashMap.newKeySet();
     public LocalJobDispatcher(ThreadPoolExecutor pool, JobRunner runner) {
         this.pool = pool; this.runner = runner;
+    }
+    @PreDestroy
+    public void stop() {
+        pool.shutdown();
+        try {
+            if (!pool.awaitTermination(35, TimeUnit.SECONDS)) {
+                pool.shutdownNow();
+                pool.awaitTermination(5, TimeUnit.SECONDS);
+            }
+        } catch (InterruptedException e) {
+            pool.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
     }
     @Override public boolean dispatch(UUID id) {
         if (!submitted.add(id)) return true;
