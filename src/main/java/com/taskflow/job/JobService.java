@@ -29,7 +29,9 @@ public class JobService {
         Job job = require(id);
         Instant now = clock.instant();
         Instant next = validate(request, now);
-        job.update(request, request.enabled() ? next : null, now);
+        boolean scheduleChanged = !job.getCronExpression().equals(request.cronExpression())
+                || !job.getTimezone().equals(request.timezone()) || !job.isEnabled();
+        job.update(request, request.enabled() ? (scheduleChanged ? next : job.getNextRunAt()) : null, now);
         return JobResponse.from(job);
     }
     public JobResponse enable(UUID id, boolean enabled) {
