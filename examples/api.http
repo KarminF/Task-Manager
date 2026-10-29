@@ -1,0 +1,74 @@
+@baseUrl = http://localhost:8080
+
+### Health and available handlers
+GET {{baseUrl}}/health
+
+###
+GET {{baseUrl}}/api/v1/handlers
+
+### Create a scheduled job (REST Client extension captures the response)
+# @name createJob
+POST {{baseUrl}}/api/v1/jobs
+Content-Type: application/json
+
+{
+  "name": "Demo Log Job",
+  "handlerName": "log",
+  "cronExpression": "*/10 * * * * *",
+  "timezone": "Europe/Berlin",
+  "parameters": {"message": "Hello from TaskFlow"},
+  "enabled": true
+}
+
+###
+@jobId = {{createJob.response.body.$.id}}
+GET {{baseUrl}}/api/v1/jobs/{{jobId}}
+
+###
+GET {{baseUrl}}/api/v1/jobs?page=0&size=20
+
+### Manually trigger; response is 202 with a persisted execution ID
+# @name trigger
+POST {{baseUrl}}/api/v1/jobs/{{jobId}}/trigger
+
+###
+@executionId = {{trigger.response.body.$.id}}
+GET {{baseUrl}}/api/v1/executions/{{executionId}}
+
+### Observe scheduled and manual execution results
+GET {{baseUrl}}/api/v1/jobs/{{jobId}}/executions?page=0&size=20
+
+### Disable future scheduling; already queued work still runs
+POST {{baseUrl}}/api/v1/jobs/{{jobId}}/disable
+
+### Replace the definition with a failure demonstration
+PUT {{baseUrl}}/api/v1/jobs/{{jobId}}
+Content-Type: application/json
+
+{
+  "name": "Failure Demo",
+  "handlerName": "delay",
+  "cronExpression": "*/10 * * * * *",
+  "timezone": "UTC",
+  "parameters": {"durationMs": 100, "shouldFail": true},
+  "enabled": false
+}
+
+### Trigger the failure, then inspect its execution/history
+POST {{baseUrl}}/api/v1/jobs/{{jobId}}/trigger
+
+### Enable scheduling again
+POST {{baseUrl}}/api/v1/jobs/{{jobId}}/enable
+
+### Allowlisted health target demonstration
+POST {{baseUrl}}/api/v1/jobs
+Content-Type: application/json
+
+{
+  "name": "Local health check",
+  "handlerName": "healthCheck",
+  "cronExpression": "0 * * * * *",
+  "timezone": "UTC",
+  "parameters": {"target": "self"},
+  "enabled": true
+}
