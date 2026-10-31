@@ -65,6 +65,16 @@ class TaskFlowIT {
 
     @BeforeEach void clean() { executions.deleteAll(); jobs.deleteAll(); }
 
+    @Test void servesDashboardAssetsAlongsideApi() throws Exception {
+        mvc.perform(get("/index.html")).andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("text/html"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/app.js")));
+        mvc.perform(get("/app.js")).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/api/v1/jobs")));
+        mvc.perform(get("/app.css")).andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("text/css"));
+    }
+
     @Test void createsRetrievesListsAndUpdatesSchedule() throws Exception {
         UUID id = create("log", "{\"message\":\"hello\"}", true);
         mvc.perform(get("/api/v1/jobs/" + id)).andExpect(status().isOk())
