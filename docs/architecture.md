@@ -2,7 +2,7 @@
 
 ## Responsibilities
 
-TaskFlow is one Spring Boot process backed by PostgreSQL. The job feature owns definitions and their REST API. Scheduling decides when to create work. Execution owns durable history and invokes business handlers. Dispatch bridges persisted execution identifiers to workers. Handler discovery knows available business implementations; the scheduler does not.
+TaskManager is one Spring Boot process backed by PostgreSQL. The job feature owns definitions and their REST API. Scheduling decides when to create work. Execution owns durable history and invokes business handlers. Dispatch bridges persisted execution identifiers to workers. Handler discovery knows available business implementations; the scheduler does not.
 
 Only JobHandler and JobDispatcher are extension interfaces. Persistence uses normal Spring Data repositories. Services use constructor injection and concrete classes.
 

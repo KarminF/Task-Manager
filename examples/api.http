@@ -16,7 +16,7 @@ Content-Type: application/json
   "handlerName": "log",
   "cronExpression": "*/10 * * * * *",
   "timezone": "Europe/Berlin",
-  "parameters": {"message": "Hello from TaskFlow"},
+  "parameters": {"message": "Hello from TaskManager"},
   "enabled": true
 }
 

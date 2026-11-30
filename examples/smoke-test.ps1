@@ -29,7 +29,7 @@ function New-DemoJob([string]$Handler, [hashtable]$Parameters, [bool]$Enabled) {
 $created = @()
 try {
     if ((Invoke-RestMethod "$BaseUrl/health").status -ne 'UP') { throw 'Application not ready' }
-    $log = New-DemoJob 'log' @{message = 'TaskFlow smoke test'} $true
+    $log = New-DemoJob 'log' @{message = 'TaskManager smoke test'} $true
     $created += $log.id
     $manual = Invoke-RestMethod "$BaseUrl/api/v1/jobs/$($log.id)/trigger" -Method Post
     $null = Wait-Execution $manual.id 'SUCCESS'

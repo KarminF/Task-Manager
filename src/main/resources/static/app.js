@@ -2,7 +2,7 @@
 const $ = s => document.querySelector(s);
 const state = {jobs:[], handlers:[], page:0, pages:0, selected:null, history:[], historyPage:0, historyPages:0, editId:null, executionId:null, busy:false, loading:false, version:0};
 const presets = {
- log:{icon:'≡', title:'日志记录', description:'把一条消息写入应用日志，用最简单的方式观察调度。', parameters:{message:'Hello from TaskFlow'}, help:'message 为必填字符串，最多 4000 个字符。'},
+ log:{icon:'≡', title:'日志记录', description:'把一条消息写入应用日志，用最简单的方式观察调度。', parameters:{message:'Hello from TaskManager'}, help:'message 为必填字符串，最多 4000 个字符。'},
  delay:{icon:'◷', title:'延迟任务', description:'模拟耗时操作或业务失败，观察异步执行与状态变化。', parameters:{durationMs:1000,shouldFail:false}, help:'durationMs 为 0–30000 的整数；shouldFail 为布尔值。'},
  healthCheck:{icon:'↗', title:'健康检查', description:'检查已配置的服务端点，记录 HTTP 状态与响应耗时。', parameters:{target:'self'}, help:'target 是配置中的白名单名称，例如 self，不是任意 URL。'}
 };
@@ -116,7 +116,7 @@ document.addEventListener('click',async event=>{
  if(b.dataset.view){
   const view=b.dataset.view;['jobs','handlers','guide'].forEach(v=>$('#'+v+'-view').hidden=v!==view);
   document.querySelectorAll('nav button').forEach(button=>button.classList.toggle('active',button.dataset.view===view));
-  const labels={jobs:['任务管理','任务控制台','安排每一次执行，看见每一步进展。'],handlers:['处理器','处理器目录','用简单的接口，连接你的业务。'],guide:['运行原理','从计划到结果','沿着一次执行，理解 TaskFlow 的工作方式。']};
+  const labels={jobs:['任务管理','任务控制台','安排每一次执行，看见每一步进展。'],handlers:['处理器','处理器目录','用简单的接口，连接你的业务。'],guide:['运行原理','从计划到结果','沿着一次执行，理解 TaskManager 的工作方式。']};
   $('#breadcrumb').textContent=labels[view][0];$('#title').textContent=labels[view][1]+'。';$('#subtitle').textContent=labels[view][2];
  }
 });
