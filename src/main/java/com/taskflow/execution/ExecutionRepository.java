@@ -9,6 +9,15 @@ import java.util.*;
 public interface ExecutionRepository extends JpaRepository<JobExecution, UUID> {
     Page<JobExecution> findByJobId(UUID jobId, Pageable pageable);
 
+    @Query("select e.status as status, count(e) as total from JobExecution e where e.jobId = :jobId group by e.status")
+    List<StatusCount> countByStatus(@Param("jobId") UUID jobId);
+
+    @Query("select avg(e.durationMs) from JobExecution e where e.jobId = :jobId and e.durationMs is not null")
+    Double averageDurationMs(@Param("jobId") UUID jobId);
+
+    @Query("select max(e.finishedAt) from JobExecution e where e.jobId = :jobId and e.status = :status")
+    Instant lastFinishedAt(@Param("jobId") UUID jobId, @Param("status") ExecutionStatus status);
+
     @Query("select e.id from JobExecution e where e.status = com.taskflow.execution.ExecutionStatus.PENDING order by e.createdAt, e.id")
     List<UUID> findPendingIds(Pageable pageable);
 
@@ -24,4 +33,9 @@ public interface ExecutionRepository extends JpaRepository<JobExecution, UUID> {
             WHERE status = 'RUNNING'
             """, nativeQuery = true)
     int recoverInterrupted(@Param("now") Instant now);
+
+    interface StatusCount {
+        ExecutionStatus getStatus();
+        Long getTotal();
+    }
 }

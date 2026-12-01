@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -36,5 +37,14 @@ public class ExecutionService {
         if (!jobs.existsById(jobId)) throw new NotFoundException("Job not found: " + jobId);
         return PageResponse.from(executions.findByJobId(jobId, PageResponse.request(page, size))
                 .map(ExecutionResponse::from));
+    }
+    @Transactional(readOnly = true)
+    public JobStatsResponse stats(UUID jobId) {
+        if (!jobs.existsById(jobId)) throw new NotFoundException("Job not found: " + jobId);
+        var counts = executions.countByStatus(jobId).stream().collect(Collectors.toMap(
+                ExecutionRepository.StatusCount::getStatus, ExecutionRepository.StatusCount::getTotal));
+        return JobStatsResponse.of(jobId, counts, executions.averageDurationMs(jobId),
+                executions.lastFinishedAt(jobId, ExecutionStatus.SUCCESS),
+                executions.lastFinishedAt(jobId, ExecutionStatus.FAILED));
     }
 }

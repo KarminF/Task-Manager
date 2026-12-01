@@ -42,4 +42,6 @@ public class JobController {
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
         return executions.history(id, page, size);
     }
+    @GetMapping("/{id}/stats")
+    public JobStatsResponse stats(@PathVariable UUID id) { return executions.stats(id); }
 }
