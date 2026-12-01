@@ -1,6 +1,6 @@
 'use strict';
 const $ = s => document.querySelector(s);
-const state = {jobs:[], handlers:[], page:0, pages:0, selected:null, history:[], historyPage:0, historyPages:0, editId:null, executionId:null, busy:false, loading:false, version:0};
+const state = {jobs:[], handlers:[], page:0, pages:0, selected:null, history:[], stats:null, historyPage:0, historyPages:0, editId:null, executionId:null, busy:false, loading:false, version:0};
 const presets = {
  log:{icon:'≡', title:'日志记录', description:'把一条消息写入应用日志，用最简单的方式观察调度。', parameters:{message:'Hello from TaskManager'}, help:'message 为必填字符串，最多 4000 个字符。'},
  delay:{icon:'◷', title:'延迟任务', description:'模拟耗时操作或业务失败，观察异步执行与状态变化。', parameters:{durationMs:1000,shouldFail:false}, help:'durationMs 为 0–30000 的整数；shouldFail 为布尔值。'},
@@ -38,16 +38,18 @@ function renderJobs(){
 function renderDetail(){
  const j=selected();
  if(!j){$('#detail').innerHTML='<div class="empty large"><div class="empty-icon">⌁</div><h3>从一个任务开始</h3><p>创建你的第一个计划，查看它的执行轨迹。</p></div>';return;}
+ const s=state.stats?.jobId===j.id?state.stats:null, cell=(label,value)=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>';
+ const stats=s?'<dl class="job-stats">'+cell('累计执行',s.total+' 次')+cell('成功率',s.successRatePercent==null?'—':s.successRatePercent+'%')+cell('平均耗时',s.averageDurationMs==null?'—':s.averageDurationMs+' ms')+cell('最近失败',date(s.lastFailureAt))+'</dl>':'';
  const rows=state.history.map(e=>'<button class="execution" data-execution="'+e.id+'"><span class="dot '+e.status+'"></span><span class="execution-body"><strong>'+(e.triggerType==='MANUAL'?'手动触发':'定时调度')+'</strong><small>'+date(e.createdAt)+'</small></span><span class="duration">'+(e.durationMs==null?'—':e.durationMs+' ms')+'</span>'+badge(e.status)+'<span>›</span></button>').join('');
- $('#detail').innerHTML='<div class="detail-top"><div class="kicker">JOB DETAILS</div><div class="detail-title"><h2>'+esc(j.name)+'</h2><span class="badge '+(j.enabled?'enabled':'')+'">'+(j.enabled?'已启用':'已暂停')+'</span></div><div class="id-text">'+j.id+'</div><div class="detail-actions"><button class="btn primary" data-action="trigger">▷ 立即执行</button><button class="btn" data-action="toggle">'+(j.enabled?'Ⅱ 暂停调度':'▷ 启用调度')+'</button><button class="btn" data-action="edit">编辑</button></div></div><dl class="definition"><div><dt>CRON 表达式</dt><dd><code>'+esc(j.cronExpression)+'</code></dd></div><div><dt>任务时区</dt><dd>'+esc(j.timezone)+'</dd></div><div><dt>处理器</dt><dd>'+esc(j.handlerName)+'</dd></div><div><dt>下次计划时间</dt><dd>'+date(j.nextRunAt)+'</dd></div></dl><details><summary>查看执行参数</summary><pre>'+esc(JSON.stringify(j.parameters,null,2))+'</pre></details><div class="history-heading"><h3>执行轨迹</h3><small>点击记录查看详情</small></div><div class="history-summary">当前历史页：'+state.history.filter(e=>e.status==='SUCCESS').length+' 成功 · '+state.history.filter(e=>e.status==='FAILED').length+' 失败</div><div class="timeline">'+(rows||'<div class="empty">还没有执行记录<br>点击「立即执行」开始第一次运行。</div>')+'</div><div class="pagination"><span>执行历史 · 第 '+(state.historyPage+1)+' / '+Math.max(1,state.historyPages)+' 页</span><div><button class="icon-btn" data-action="history-prev" aria-label="上一页执行历史" '+(state.historyPage===0?'disabled':'')+'>←</button><button class="icon-btn" data-action="history-next" aria-label="下一页执行历史" '+(state.historyPage+1>=state.historyPages?'disabled':'')+'>→</button></div></div>';
+ $('#detail').innerHTML='<div class="detail-top"><div class="kicker">JOB DETAILS</div><div class="detail-title"><h2>'+esc(j.name)+'</h2><span class="badge '+(j.enabled?'enabled':'')+'">'+(j.enabled?'已启用':'已暂停')+'</span></div><div class="id-text">'+j.id+'</div><div class="detail-actions"><button class="btn primary" data-action="trigger">▷ 立即执行</button><button class="btn" data-action="toggle">'+(j.enabled?'Ⅱ 暂停调度':'▷ 启用调度')+'</button><button class="btn" data-action="edit">编辑</button></div></div><dl class="definition"><div><dt>CRON 表达式</dt><dd><code>'+esc(j.cronExpression)+'</code></dd></div><div><dt>任务时区</dt><dd>'+esc(j.timezone)+'</dd></div><div><dt>处理器</dt><dd>'+esc(j.handlerName)+'</dd></div><div><dt>下次计划时间</dt><dd>'+date(j.nextRunAt)+'</dd></div></dl><details><summary>查看执行参数</summary><pre>'+esc(JSON.stringify(j.parameters,null,2))+'</pre></details>'+stats+'<div class="history-heading"><h3>执行轨迹</h3><small>点击记录查看详情</small></div><div class="history-summary">当前历史页：'+state.history.filter(e=>e.status==='SUCCESS').length+' 成功 · '+state.history.filter(e=>e.status==='FAILED').length+' 失败</div><div class="timeline">'+(rows||'<div class="empty">还没有执行记录<br>点击「立即执行」开始第一次运行。</div>')+'</div><div class="pagination"><span>执行历史 · 第 '+(state.historyPage+1)+' / '+Math.max(1,state.historyPages)+' 页</span><div><button class="icon-btn" data-action="history-prev" aria-label="上一页执行历史" '+(state.historyPage===0?'disabled':'')+'>←</button><button class="icon-btn" data-action="history-next" aria-label="下一页执行历史" '+(state.historyPage+1>=state.historyPages?'disabled':'')+'>→</button></div></div>';
  $('#detail').querySelectorAll('[data-action]').forEach(b=>b.disabled ||= state.busy);
 }
 async function loadHistory(){
  const id=state.selected,page=state.historyPage,version=++state.version;
  if(!id)return;
- const data=await api('/api/v1/jobs/'+id+'/executions?page='+page+'&size=6');
+ const [data,stats]=await Promise.all([api('/api/v1/jobs/'+id+'/executions?page='+page+'&size=6'),api('/api/v1/jobs/'+id+'/stats')]);
  if(version!==state.version||id!==state.selected||page!==state.historyPage)return;
- state.history=data.content;state.historyPages=data.totalPages;
+ state.history=data.content;state.historyPages=data.totalPages;state.stats=stats;
  const open=$('#detail details')?.open;renderDetail();if(open&&$('#detail details'))$('#detail details').open=true;
 }
 function renderHandlers(){
