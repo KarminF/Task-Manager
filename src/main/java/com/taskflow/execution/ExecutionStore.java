@@ -4,6 +4,7 @@ import com.taskflow.handler.JobContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -27,5 +28,7 @@ public class ExecutionStore {
     }
     @Transactional
     public int recoverInterrupted() { return executions.recoverInterrupted(clock.instant()); }
+    @Transactional
+    public int purgeFinishedBefore(Instant cutoff, int limit) { return executions.deleteFinishedBefore(cutoff, limit); }
     public record ClaimedExecution(String handlerName, JobContext context) {}
 }

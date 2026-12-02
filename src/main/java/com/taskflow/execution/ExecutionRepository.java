@@ -34,6 +34,15 @@ public interface ExecutionRepository extends JpaRepository<JobExecution, UUID> {
             """, nativeQuery = true)
     int recoverInterrupted(@Param("now") Instant now);
 
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(value = """
+            DELETE FROM job_executions WHERE id IN (
+                SELECT id FROM job_executions
+                WHERE status IN ('SUCCESS', 'FAILED') AND finished_at < :cutoff
+                ORDER BY finished_at LIMIT :limit)
+            """, nativeQuery = true)
+    int deleteFinishedBefore(@Param("cutoff") Instant cutoff, @Param("limit") int limit);
+
     interface StatusCount {
         ExecutionStatus getStatus();
         Long getTotal();
