@@ -70,6 +70,12 @@ Each poll also scans persisted PENDING IDs, oldest first, and submits them until
 
 The startup recovery algorithm is why this version must have one application instance. A second process would incorrectly mark another process's RUNNING work interrupted. A broker-based dispatcher will require revisiting ownership and recovery, not merely changing transport.
 
+## Statistics and retention
+
+`GET /api/v1/jobs/{id}/stats` aggregates a job's history in the database: counts per status, success rate over finished runs, average duration, and the last success and failure times. Rate and average stay null until a run has finished. Statistics cover all retained history, not just the current history page.
+
+History retention is off by default (`taskflow.retention.days: 0`). When enabled, a scheduled task deletes SUCCESS and FAILED executions whose `finishedAt` is older than the configured number of days. PENDING and RUNNING records are never removed. Deletion runs in short batches (default 500 rows per transaction) until the backlog is empty, and waits for startup recovery. A partial index on finished executions keeps the cleanup query cheap. Removed history also leaves the statistics; there is no separate archive.
+
 ## Handler discovery and HTTP checks
 
 Spring injects all JobHandler beans into HandlerRegistry. Names must be nonblank, unique, and fit storage constraints; duplicates fail startup. APIs accept only registered names. Handlers implement parameter validation and return a simple text JobResult. No dynamic code loading or shell execution is supported.
@@ -78,10 +84,10 @@ Health checks map a supplied logical target to an operator-configured exact URI.
 
 ## Persistence and API trade-offs
 
-Flyway owns schema changes; Hibernate uses validate only. Indexes target enabled due definitions, pending execution scans, and history by job ID. JSON parameters use Hibernate's supported JSON mapping to PostgreSQL JSONB. No H2 compatibility layer is present.
+Flyway owns schema changes; Hibernate uses validate only. Indexes target enabled due definitions, pending execution scans, history by job ID, and finished executions for retention. JSON parameters use Hibernate's supported JSON mapping to PostgreSQL JSONB. No H2 compatibility layer is present.
 
 REST returns records rather than JPA entities. Pagination responses have explicit stable fields, with a maximum page size of 100. Spring's exception advice supplies ProblemDetail for validation, malformed requests, missing resources, concurrency conflicts, and unexpected failures.
 
-The local Chinese dashboard lives in `src/main/resources/static` and calls the existing REST API from the same origin. It uses plain HTML/CSS/JavaScript with no frontend build pipeline. Browser-visible data refreshes periodically; editing a definition pauses automatic refresh. Search and status counts apply to the current job page, while total job count comes from the server. The UI does not alter transaction boundaries or execution semantics.
+The local Chinese dashboard lives in `src/main/resources/static` and calls the existing REST API from the same origin. It uses plain HTML/CSS/JavaScript with no frontend build pipeline. The job detail panel shows the server-side statistics for the selected job. Browser-visible data refreshes periodically; editing a definition pauses automatic refresh. Search and status counts apply to the current job page, while total job count comes from the server. The UI does not alter transaction boundaries or execution semantics.
 
-Deliberate omissions include leases, retries, multi-instance scheduling, task cancellation, retention, and authentication. The README and roadmap identify them rather than hiding them behind unused abstractions.
+Deliberate omissions include leases, retries, multi-instance scheduling, task cancellation, and authentication. The README and roadmap identify them rather than hiding them behind unused abstractions.

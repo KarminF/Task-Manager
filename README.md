@@ -10,6 +10,8 @@ You define jobs with a cron expression, a handler and JSON parameters. TaskManag
 - Six-field Spring cron expressions with per-job timezones
 - Every run is stored with its status, result, error and duration
 - Bounded worker pool; pending runs are dispatched again after a restart
+- Per-job statistics: success rate, average duration, last failure
+- Optional cleanup of old execution history
 - Built-in handlers: `log`, `delay`, `healthCheck`
 - Add your own handler by implementing one interface
 - Browser dashboard (plain HTML/CSS/JS, no build step)
@@ -53,6 +55,7 @@ On Windows, use `.\mvnw.cmd` and `$env:DB_PASSWORD = "..."`.
 | POST | `/api/v1/jobs/{id}/disable` | Disable scheduling |
 | POST | `/api/v1/jobs/{id}/trigger` | Run now |
 | GET | `/api/v1/jobs/{id}/executions` | Run history |
+| GET | `/api/v1/jobs/{id}/stats` | Run statistics |
 | GET | `/api/v1/executions/{id}` | One run |
 | GET | `/api/v1/handlers` | Available handlers |
 | GET | `/health` | Readiness |
@@ -105,6 +108,8 @@ public class GreetingHandler implements JobHandler {
 | `SCHEDULER_POLL_INTERVAL_MS` | `1000` |
 | `EXECUTOR_CORE_SIZE` / `EXECUTOR_MAX_SIZE` | `4` / `8` |
 | `EXECUTOR_QUEUE_CAPACITY` | `100` |
+| `RETENTION_DAYS` | `0` (keep history forever) |
+| `RETENTION_CLEANUP_INTERVAL_MS` | `3600000` |
 
 ## Tests
 

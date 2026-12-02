@@ -4,7 +4,7 @@ These are future milestones, not capabilities of the MVP.
 
 ## 1. Make single-instance operations observable
 
-Add execution latency/queue metrics, structured operational diagnostics, history retention, and a readiness check that reflects database connectivity. Define an idempotency contract and document business-side-effect boundaries before introducing retries. This is the recommended next milestone.
+Per-job execution statistics and age-based history retention are implemented. Still open: execution latency/queue metrics, structured operational diagnostics, and a readiness check that reflects database connectivity. Define an idempotency contract and document business-side-effect boundaries before introducing retries. This is the recommended next milestone.
 
 ## 2. Expand execution policies
 
