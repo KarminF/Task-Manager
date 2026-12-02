@@ -210,6 +210,39 @@ class TaskFlowIT {
     private SchedulerPoller poller() {
         return new SchedulerPoller(jobs, executions, scheduler, dispatcher, recovery, clock, 100);
     }
+    @Test void reportsExecutionStatistics() throws Exception {
+        UUID job = create("delay", "{\"durationMs\":0,\"shouldFail\":false}", false);
+        mvc.perform(get("/api/v1/jobs/" + job + "/stats")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(0))
+                .andExpect(jsonPath("$.successRatePercent").value(org.hamcrest.Matchers.nullValue()));
+        terminal(trigger(job), ExecutionStatus.SUCCESS);
+        terminal(trigger(job), ExecutionStatus.SUCCESS);
+        mvc.perform(put("/api/v1/jobs/" + job).contentType("application/json")
+                .content(body("delay", "{\"durationMs\":0,\"shouldFail\":true}", false))).andExpect(status().isOk());
+        terminal(trigger(job), ExecutionStatus.FAILED);
+        mvc.perform(get("/api/v1/jobs/" + job + "/stats")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(3))
+                .andExpect(jsonPath("$.succeeded").value(2))
+                .andExpect(jsonPath("$.failed").value(1))
+                .andExpect(jsonPath("$.successRatePercent").value(66.67))
+                .andExpect(jsonPath("$.averageDurationMs").value(0.0))
+                .andExpect(jsonPath("$.lastFailureAt").value("2026-01-01T00:00:00Z"));
+        mvc.perform(get("/api/v1/jobs/" + UUID.randomUUID() + "/stats")).andExpect(status().isNotFound());
+    }
+
+    @Test void retentionDeletesOnlyOldFinishedExecutionsInBatches() throws Exception {
+        UUID job = create("log", "{\"message\":\"old\"}", false);
+        for (int i = 0; i < 3; i++) terminal(trigger(job), ExecutionStatus.SUCCESS);
+        UUID pending = transactions.execute(tx -> executions.save(new JobExecution(jobs.findById(job).orElseThrow(),
+                TriggerType.MANUAL, clock.instant(), clock.instant())).getId());
+        assertThat(store.purgeFinishedBefore(clock.instant(), 10)).isZero();
+        var later = Clock.offset(clock, Duration.ofDays(31));
+        var retention = new HistoryRetention(store, new com.taskflow.config.RetentionProperties(30, 60_000, 2),
+                recovery, later);
+        assertThat(retention.purge()).isEqualTo(3);
+        assertThat(executions.findAll()).extracting(JobExecution::getId).containsExactly(pending);
+    }
+
     private UUID create(String handler, String parameters, boolean enabled) throws Exception {
         var result = mvc.perform(post("/api/v1/jobs").contentType("application/json")
                 .content(body(handler, parameters, enabled))).andExpect(status().isCreated()).andReturn();
