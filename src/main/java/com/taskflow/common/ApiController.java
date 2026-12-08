@@ -1,6 +1,7 @@
 package com.taskflow.common;
 
 import com.taskflow.execution.*;
+import com.taskflow.handler.HandlerDescriptor;
 import com.taskflow.handler.HandlerRegistry;
 import com.taskflow.scheduling.StartupRecovery;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +22,7 @@ public class ApiController {
                 .body(Map.of("status", recovery.isReady() ? "UP" : "STARTING"));
     }
     @GetMapping("/api/v1/handlers") public List<String> handlers() { return handlers.names(); }
+    @GetMapping("/api/v1/handlers/details") public List<HandlerDescriptor> handlerDetails() { return handlers.describe(); }
     @GetMapping("/api/v1/executions/{id}")
     public ExecutionResponse execution(@PathVariable UUID id) { return executions.get(id); }
 }

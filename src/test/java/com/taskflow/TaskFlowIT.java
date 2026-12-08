@@ -75,6 +75,17 @@ class TaskFlowIT {
                 .andExpect(content().contentTypeCompatibleWith("text/css"));
     }
 
+    @Test void describesHandlerParameters() throws Exception {
+        var body = json.readTree(mvc.perform(get("/api/v1/handlers/details")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        Map<String, JsonNode> byName = new HashMap<>();
+        body.forEach(handler -> byName.put(handler.path("name").asText(), handler));
+        assertThat(byName).containsKeys("log", "delay", "healthCheck", "gate");
+        assertThat(byName.get("log").at("/parameters/0/name").asText()).isEqualTo("message");
+        assertThat(byName.get("healthCheck").at("/parameters/0/allowedValues/0").asText()).isEqualTo("self");
+        assertThat(byName.get("gate").path("parameters").isEmpty()).isTrue();
+    }
+
     @Test void createsRetrievesListsAndUpdatesSchedule() throws Exception {
         UUID id = create("log", "{\"message\":\"hello\"}", true);
         mvc.perform(get("/api/v1/jobs/" + id)).andExpect(status().isOk())

@@ -38,4 +38,20 @@ class HandlerTest {
         assertThatThrownBy(() -> handler.validate(json.readTree("{\"target\":\"http://169.254.169.254/\"}")))
                 .hasMessageContaining("allowlisted");
     }
+    @Test void describesHandlersAndTheirParameters() {
+        var health = new HealthCheckHandler(new HealthProperties(100, 100, Map.of(
+                "self", URI.create("http://localhost:8080/health"), "api", URI.create("http://localhost:9000/health"))));
+        var described = new HandlerRegistry(List.of(new LogHandler(), new DelayHandler(), health)).describe();
+        assertThat(described).extracting(HandlerDescriptor::name).containsExactly("delay", "healthCheck", "log");
+        var delay = described.getFirst();
+        assertThat(delay.parameters()).extracting(ParameterSpec::name).containsExactly("durationMs", "shouldFail");
+        assertThat(delay.parameters().getFirst().maximum()).isEqualTo(30_000);
+        assertThat(delay.exampleParameters()).containsEntry("durationMs", 1000).containsEntry("shouldFail", false);
+        assertThat(described.get(1).parameters().getFirst().allowedValues()).containsExactly("api", "self");
+    }
+    @Test void examplesPassTheirOwnValidation() {
+        for (JobHandler handler : List.<JobHandler>of(new LogHandler(), new DelayHandler())) {
+            handler.validate(json.valueToTree(HandlerDescriptor.of(handler).exampleParameters()));
+        }
+    }
 }

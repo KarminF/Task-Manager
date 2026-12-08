@@ -25,4 +25,7 @@ public class HandlerRegistry {
         return handler;
     }
     public List<String> names() { return List.copyOf(handlers.keySet()); }
+    public List<HandlerDescriptor> describe() {
+        return handlers.values().stream().map(HandlerDescriptor::of).toList();
+    }
 }

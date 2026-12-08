@@ -3,10 +3,16 @@ package com.taskflow.handler.builtin;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.taskflow.handler.*;
 import org.springframework.stereotype.Component;
+import java.util.List;
 
 @Component
 public class DelayHandler implements JobHandler {
     @Override public String getName() { return "delay"; }
+    @Override public String getDescription() { return "Waits for a fixed time and can fail on purpose; useful for testing."; }
+    @Override public List<ParameterSpec> getParameters() {
+        return List.of(ParameterSpec.integer("durationMs", "Wait time in milliseconds.", 0, 30_000, 1000),
+                ParameterSpec.bool("shouldFail", "Throw an error after waiting.", false));
+    }
     @Override public void validate(JsonNode p) {
         if (p == null || !p.path("durationMs").isIntegralNumber()
                 || !p.path("durationMs").canConvertToLong() || p.path("durationMs").asLong() < 0

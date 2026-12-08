@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import java.net.URI;
 import java.net.http.*;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -28,6 +29,13 @@ public class HealthCheckHandler implements JobHandler {
                 .followRedirects(HttpClient.Redirect.NEVER).build();
     }
     @Override public String getName() { return "healthCheck"; }
+    @Override public String getDescription() {
+        return "Sends GET to an operator-configured endpoint; succeeds only on HTTP 2xx.";
+    }
+    @Override public List<ParameterSpec> getParameters() {
+        return List.of(ParameterSpec.oneOf("target", "Name of a configured health target, not a URL.",
+                targets.keySet().stream().sorted().toList()));
+    }
     @Override public void validate(JsonNode p) {
         if (p == null || !p.path("target").isTextual() || !targets.containsKey(p.path("target").asText())) {
             throw new IllegalArgumentException("healthCheck.target must name a configured allowlisted target");
