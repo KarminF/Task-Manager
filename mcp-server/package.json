@@ -1,0 +1,30 @@
+{
+  "name": "taskmanager-mcp-server",
+  "version": "0.1.0",
+  "description": "MCP server that lets LLM clients query and manage TaskManager jobs",
+  "type": "module",
+  "bin": {
+    "taskmanager-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
