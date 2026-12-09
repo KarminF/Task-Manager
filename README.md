@@ -2,8 +2,6 @@
 
 A small job scheduler built with Spring Boot and PostgreSQL.
 
-You define jobs with a cron expression, a handler and JSON parameters. TaskManager saves every run to the database and runs it on a pool of worker threads. A web dashboard is included.
-
 ## Features
 
 - REST API to create, update, enable, disable and manually trigger jobs
