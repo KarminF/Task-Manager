@@ -134,11 +134,3 @@ See [`mcp-server/README.md`](mcp-server/README.md) for the tools and client setu
 ./mvnw test      # unit tests
 ./mvnw verify    # unit + integration tests (needs Docker)
 ```
-
-## Limitations
-
-- Runs as a single instance only
-- No authentication; keep it on localhost
-- No retries, cancellation or exactly-once guarantees
-
-See [`docs/architecture.md`](docs/architecture.md) and [`docs/roadmap.md`](docs/roadmap.md) for details.
