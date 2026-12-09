@@ -82,6 +82,10 @@ Spring injects all JobHandler beans into HandlerRegistry. Names must be nonblank
 
 Health checks map a supplied logical target to an operator-configured exact URI. HTTP(S) only, no embedded credentials, no fragment, no redirects, connection timeout, and total wait timeout. Bodies are discarded. Allowlisting is configuration-based, not a general-purpose network sandbox: the operator must trust endpoint ownership and DNS. The local self endpoint works in both Compose and local development.
 
+## MCP integration
+
+`mcp-server/` is a separate TypeScript process that exposes the REST API as MCP tools over stdio. It is a client of the API, not of the database, so validation, transactions and scheduling rules stay in one place. Handlers describe their own parameters (`JobHandler.getParameters()`), and `GET /api/v1/handlers/details` publishes them, so a model can build valid parameters without the MCP server hard-coding handler knowledge. Jobs created through MCP default to disabled, and no delete operation exists in either layer.
+
 ## Persistence and API trade-offs
 
 Flyway owns schema changes; Hibernate uses validate only. Indexes target enabled due definitions, pending execution scans, history by job ID, and finished executions for retention. JSON parameters use Hibernate's supported JSON mapping to PostgreSQL JSONB. No H2 compatibility layer is present.

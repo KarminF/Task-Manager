@@ -15,10 +15,13 @@ You define jobs with a cron expression, a handler and JSON parameters. TaskManag
 - Built-in handlers: `log`, `delay`, `healthCheck`
 - Add your own handler by implementing one interface
 - Browser dashboard (plain HTML/CSS/JS, no build step)
+- MCP server so LLM clients can query, create and run jobs
 
 ## Tech stack
 
 Java 21 · Spring Boot 3.5 · Spring Data JPA · PostgreSQL 17 · Flyway · JUnit 5 · Testcontainers · Docker Compose
+
+MCP server: TypeScript · MCP SDK · Zod · Vitest
 
 ## Quick start
 
@@ -58,6 +61,7 @@ On Windows, use `.\mvnw.cmd` and `$env:DB_PASSWORD = "..."`.
 | GET | `/api/v1/jobs/{id}/stats` | Run statistics |
 | GET | `/api/v1/executions/{id}` | One run |
 | GET | `/api/v1/handlers` | Available handlers |
+| GET | `/api/v1/handlers/details` | Handlers with parameter descriptions |
 | GET | `/health` | Readiness |
 
 Example:
@@ -96,6 +100,19 @@ public class GreetingHandler implements JobHandler {
     }
 }
 ```
+
+Override `getDescription()` and `getParameters()` to document the handler's parameters for the API and the MCP server.
+
+## MCP server
+
+[`mcp-server/`](mcp-server) contains an MCP server that lets Claude and other LLM clients list, inspect, create, run and pause jobs through this API.
+
+```sh
+cd mcp-server && npm install && npm run build
+claude mcp add taskmanager -- node "$PWD/dist/index.js"
+```
+
+See [`mcp-server/README.md`](mcp-server/README.md) for the tools and client setup.
 
 ## Configuration
 
