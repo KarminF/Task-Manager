@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { TaskManagerClient } from "./client.js";
 import { registerReadTools } from "./tools/read.js";
+import { registerWriteTools } from "./tools/write.js";
 
 export const SERVER_VERSION = "0.1.0";
 
@@ -11,5 +12,6 @@ export function createServer(client: TaskManagerClient): McpServer {
       + "There is no delete tool: pause unwanted jobs with set_job_enabled.",
   });
   registerReadTools(server, client);
+  registerWriteTools(server, client);
   return server;
 }
