@@ -5,7 +5,7 @@ RUN mvn -B -ntp dependency:go-offline
 COPY src src
 RUN mvn -B -ntp package -DskipTests
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:24-jre
 WORKDIR /app
 RUN groupadd --system taskflow && useradd --system --gid taskflow taskflow
 COPY --from=build /workspace/target/taskflow-0.0.1-SNAPSHOT.jar app.jar
