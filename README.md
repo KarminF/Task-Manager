@@ -1,5 +1,7 @@
 # TaskManager
 
+[![CI](https://github.com/KarminF/Task-Manager/actions/workflows/ci.yml/badge.svg)](https://github.com/KarminF/Task-Manager/actions/workflows/ci.yml)
+
 A small job scheduler built with Spring Boot and PostgreSQL.
 
 ## Features
