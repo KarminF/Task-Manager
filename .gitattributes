@@ -1,0 +1,4 @@
+# Store text with LF line endings so diffs stay clean across Windows and Linux.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.jar binary
